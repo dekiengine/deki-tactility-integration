@@ -49,6 +49,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <set>
 #include <sstream>
 #include <string>
 #include <thread>
@@ -167,6 +168,69 @@ std::string AppNameFor(const std::string& projectPath, const PlatformConfig& con
     std::ifstream in(fs::path(projectPath) / "deki.json");
     const nlohmann::json j = nlohmann::json::parse(in, nullptr, /*allow_exceptions=*/false);
     return j.is_object() ? j.value("name", std::string()) : std::string();
+}
+
+/// What a device must have for the packages a build compiles: each package
+/// names it in its package.json ("deviceNeeds": ["gps"]), by the names the
+/// store's device list gives what a board has. Sorted, each once.
+std::vector<std::string> DeviceNeedsOf(const std::string& projectPath,
+                                       const std::vector<CMakeGen::PackageEntry>& packages,
+                                       const std::set<std::string>& activeIds)
+{
+    std::set<std::string> needs;
+    for (const auto& pkg : packages)
+    {
+        if (!activeIds.count(pkg.id) && !activeIds.count(pkg.dirName))
+        {
+            continue;
+        }
+        std::ifstream in(fs::path(projectPath) / "packages" / pkg.dirName / "package.json");
+        const nlohmann::json manifest = nlohmann::json::parse(in, nullptr, false);
+        if (manifest.is_discarded() || !manifest.contains("deviceNeeds") || !manifest["deviceNeeds"].is_array())
+        {
+            continue;
+        }
+        for (const auto& need : manifest["deviceNeeds"])
+        {
+            if (need.is_string() && !need.get<std::string>().empty())
+            {
+                needs.insert(need.get<std::string>());
+            }
+        }
+    }
+    return { needs.begin(), needs.end() };
+}
+
+/// Writes deki-app.json into the app's assets, which the .app carries: what
+/// the Deki store reads to know the app without asking the developer. Its
+/// id, name and version, the system it is built for, what a device must have
+/// for it, and the smallest screen it is laid out for. The store's upload
+/// page reads it, and the store's review checks it against the upload.
+bool WriteStoreDescription(const fs::path& assets, const PlatformConfig& config, const std::string& appName,
+                           const std::vector<std::string>& needs)
+{
+    nlohmann::json description;
+    description["format"] = 1;
+    description["id"] = config.Option("appId");
+    description["name"] = appName;
+    description["version"] = config.Option("appVersion", "0.1.0");
+    const std::string code = config.Option("appVersionCode", "1");
+    description["versionCode"] = std::all_of(code.begin(), code.end(), [](char c) { return c >= '0' && c <= '9'; }) &&
+                                         !code.empty() && code.size() <= 9
+                                     ? std::stoi(code)
+                                     : 0;
+    description["target"] = "tactility-" + SdkPlatformOf(config);
+    description["system"] = { { "name", "tactility" }, { "sdk", config.Option("targetSdk", TactilityPin::kVersion) } };
+    description["needs"] = needs;
+    if (config.screenWidth > 0 && config.screenHeight > 0)
+    {
+        description["minScreen"] = std::to_string(config.screenWidth) + "x" + std::to_string(config.screenHeight);
+    }
+    std::error_code ec;
+    fs::create_directories(assets, ec);
+    std::ofstream out(assets / "deki-app.json", std::ios::binary);
+    out << description.dump(2) << "\n";
+    return static_cast<bool>(out);
 }
 
 class TactilityBuilder : public FirmwareBuilderBase
@@ -1015,6 +1079,14 @@ private:
             }
         }
         const auto activeIds = CMakeGen::ResolveActivePackages(allPackages, allDefines, config.Capabilities());
+
+        // What the store reads about this app, from what this build is.
+        if (!WriteStoreDescription(fs::path(GetBootPayloadDirectory(projectPath)), config,
+                                   AppNameFor(projectPath, config), DeviceNeedsOf(projectPath, allPackages, activeIds)))
+        {
+            DEKI_LOG_ERROR("Tactility backend: could not write deki-app.json into the app's assets");
+            return false;
+        }
 
         std::string transformWhy;
         const std::vector<std::string> transformDefines = CMakeGen::TransformDefines(
