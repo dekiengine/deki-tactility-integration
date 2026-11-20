@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Added
+- **The app says what it is, for the Deki store.** Every build writes
+  `deki-app.json` into the app's assets: its id, name, version, the system
+  and chip it is built for, the smallest screen it is laid out for, and what
+  a device must have for it, from the `deviceNeeds` of the packages it
+  compiles. The store's upload page reads it, so a developer types none of
+  it. A package need that is not lowercase letters, digits and `-` stops
+  the build rather than being left out.
+
 ### Changed
 - **Sound goes through deki-audio's mixer.** The speaker is a mixer output:
   a thread of the game's own mixes and writes to Tactility's audio stream,

@@ -170,12 +170,22 @@ std::string AppNameFor(const std::string& projectPath, const PlatformConfig& con
     return j.is_object() ? j.value("name", std::string()) : std::string();
 }
 
-/// What a device must have for the packages a build compiles: each package
-/// names it in its package.json ("deviceNeeds": ["gps"]), by the names the
-/// store's device list gives what a board has. Sorted, each once.
-std::vector<std::string> DeviceNeedsOf(const std::string& projectPath,
-                                       const std::vector<CMakeGen::PackageEntry>& packages,
-                                       const std::set<std::string>& activeIds)
+/// True for a need named as the store's device list names what a board has:
+/// lowercase letters, digits and '-', at most 32.
+bool IsNeedName(const std::string& name)
+{
+    return !name.empty() && name.size() <= 32 &&
+           std::all_of(name.begin(), name.end(),
+                       [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'; });
+}
+
+/// What a device must have for the packages a build compiles, into `out`:
+/// each package names it in its package.json ("deviceNeeds": ["gps"]), by
+/// the names the store's device list gives what a board has. Sorted, each
+/// once. False, with the reason logged, for a need that is not such a name:
+/// dropping it would offer the app to devices without it.
+bool DeviceNeedsOf(const std::string& projectPath, const std::vector<CMakeGen::PackageEntry>& packages,
+                   const std::set<std::string>& activeIds, std::vector<std::string>& out)
 {
     std::set<std::string> needs;
     for (const auto& pkg : packages)
@@ -192,20 +202,25 @@ std::vector<std::string> DeviceNeedsOf(const std::string& projectPath,
         }
         for (const auto& need : manifest["deviceNeeds"])
         {
-            if (need.is_string() && !need.get<std::string>().empty())
+            if (!need.is_string() || !IsNeedName(need.get<std::string>()))
             {
-                needs.insert(need.get<std::string>());
+                DEKI_LOG_ERROR("Tactility backend: package '%s' names a device need that is not lowercase letters, "
+                               "digits and '-': %s",
+                               pkg.id.c_str(), need.dump().c_str());
+                return false;
             }
+            needs.insert(need.get<std::string>());
         }
     }
-    return { needs.begin(), needs.end() };
+    out.assign(needs.begin(), needs.end());
+    return true;
 }
 
 /// Writes deki-app.json into the app's assets, which the .app carries: what
 /// the Deki store reads to know the app without asking the developer. Its
 /// id, name and version, the system it is built for, what a device must have
 /// for it, and the smallest screen it is laid out for. The store's upload
-/// page reads it, and the store's review checks it against the upload.
+/// page reads it to fill its form.
 bool WriteStoreDescription(const fs::path& assets, const PlatformConfig& config, const std::string& appName,
                            const std::vector<std::string>& needs)
 {
@@ -229,7 +244,8 @@ bool WriteStoreDescription(const fs::path& assets, const PlatformConfig& config,
     std::error_code ec;
     fs::create_directories(assets, ec);
     std::ofstream out(assets / "deki-app.json", std::ios::binary);
-    out << description.dump(2) << "\n";
+    // A name that is not UTF-8 is written with U+FFFD where it breaks, not thrown.
+    out << description.dump(2, ' ', false, nlohmann::json::error_handler_t::replace) << "\n";
     return static_cast<bool>(out);
 }
 
@@ -1081,8 +1097,13 @@ private:
         const auto activeIds = CMakeGen::ResolveActivePackages(allPackages, allDefines, config.Capabilities());
 
         // What the store reads about this app, from what this build is.
+        std::vector<std::string> needs;
+        if (!DeviceNeedsOf(projectPath, allPackages, activeIds, needs))
+        {
+            return false;
+        }
         if (!WriteStoreDescription(fs::path(GetBootPayloadDirectory(projectPath)), config,
-                                   AppNameFor(projectPath, config), DeviceNeedsOf(projectPath, allPackages, activeIds)))
+                                   AppNameFor(projectPath, config), needs))
         {
             DEKI_LOG_ERROR("Tactility backend: could not write deki-app.json into the app's assets");
             return false;
