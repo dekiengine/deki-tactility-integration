@@ -14,10 +14,12 @@
 #include <unistd.h>
 
 #include <chrono>
+#include <condition_variable>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <exception>
 #include <list>
 #include <memory>
@@ -261,6 +263,31 @@ void this_thread::__sleep_for(chrono::seconds s, chrono::nanoseconds ns)
         usleep(static_cast<useconds_t>(slice));
         us -= slice;
     }
+}
+
+// std::condition_variable over the pthread_cond calls Tactility does
+// export. It exports no pthread_cond_wait, so a wait is a timed wait whose
+// time never comes: a condition variable may wake early, and every caller
+// waits in a loop on its condition, so an early wake would be harmless too.
+condition_variable::condition_variable() noexcept = default;
+
+condition_variable::~condition_variable() noexcept = default;
+
+void condition_variable::notify_one() noexcept
+{
+    _M_cond.notify_one();
+}
+
+void condition_variable::notify_all() noexcept
+{
+    _M_cond.notify_all();
+}
+
+void condition_variable::wait(unique_lock<mutex>& lock)
+{
+    __gthread_time_t never{};
+    never.tv_sec = static_cast<time_t>(1) << 40;  // some 35,000 years after 1970
+    _M_cond.wait_until(*lock.mutex(), never);
 }
 
 // What a joinable std::thread's destructor calls.

@@ -163,6 +163,20 @@ float nextafterf(float from, float to)
     return v.f;
 }
 
+/* The length of (x, y) (std::hypot, a game's distances). Squared in double,
+ * whose range no float squared leaves, so it neither overflows nor loses the
+ * small one. An infinite side is infinite even beside a NaN, as C specifies. */
+float hypotf(float x, float y)
+{
+    if (isinf(x) || isinf(y))
+    {
+        return INFINITY;
+    }
+    const double dx = x;
+    const double dy = y;
+    return (float)sqrt(dx * dx + dy * dy);
+}
+
 float strtof(const char* s, char** end)
 {
     return (float)strtod(s, end);

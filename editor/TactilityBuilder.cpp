@@ -1129,11 +1129,14 @@ private:
         // with CONFIGURE_DEPENDS, targets) is invalid in script mode. That
         // script knows nothing of the project, so the SDK's CMake, which
         // defines the register call, is included here too, as Tactility's own
-        // apps do.
+        // apps do. http-module only for its headers (an app links none of
+        // Tactility's libraries; the loader finds the calls in the firmware):
+        // a game with deki-http downloads through it (TactilityHttpClient.h).
         f << "include(\"$ENV{TACTILITY_SDK_PATH}/TactilitySDK.cmake\")\n"
           << "tactility_component_register(\n"
           << "    SRCS \"" << enginePath << "/entry/Main.cpp\"\n"
-          << "    INCLUDE_DIRS \".\")\n\n";
+          << "    INCLUDE_DIRS \".\"\n"
+          << "    REQUIRES http-module)\n\n";
 
         // Absolute, and rewritten on every build: app.py runs the
         // configure itself, so nothing can be passed on its command line.

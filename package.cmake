@@ -13,6 +13,7 @@ set(PACKAGE_SOURCES
     TactilityWindowDisplay.cpp
     TactilityInput.cpp
     TactilityFileSystem.cpp
+    TactilityHttpClient.cpp
     TactilityApp.cpp
     TactilityRuntime.cpp
     TactilityLibc.c

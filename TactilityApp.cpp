@@ -11,6 +11,13 @@
 //   assets/assets/   (F:/assets/) the asset export: asset_table.bin,
 //                    pack_index.bin and the assets themselves
 // S:/ is the app's user data directory, the one place it may write.
+//
+// A game with deki-http gets Tactility's own download as its HTTP client
+// (TactilityHttpClient.h).
+//
+// The log goes to the serial console, which a device in someone's hand has
+// no cable to; so warnings and errors also go to deki.log in S:/, new each
+// run, which "tt pull" copies off the device.
 
 #if defined(DEKI_TACTILITY_TARGET) && !defined(DEKI_EDITOR)
 
@@ -22,17 +29,28 @@
 #include <deki/providers/IFileSystem.h>
 #include <deki/providers/Memory.h>
 
+#include <sys/stat.h>
+
+#include <cstdio>
 #include <memory>
+#include <mutex>
+#include <string>
 
 #include "TactilityAudio.h"
 #include "TactilityFileSystem.h"
+#include "TactilityHttpClient.h"
 #include "TactilityMemoryProvider.h"
 #include "TactilityRuntime.h"
 #include "TactilityTimeProvider.h"
 
+#if DEKI_TACTILITY_HAS_HTTP
+#include "DekiHttp.h"  // from deki-http
+#endif
+
 extern "C"
 {
 #include <app/event.h>
+#include <app/paths.h>
 #include <tactility/concurrent/task_event_group.h>
 #include <tactility/log.h>
 }
@@ -95,8 +113,28 @@ using namespace DekiTactility;
 namespace
 {
 
+// deki.log in the app's data folder, emptied: the folder and its parents
+// made first, as on a first run nothing has made them yet.
+FILE* OpenLogFile()
+{
+    char folder[256] = {};
+    if (app_paths_get_user_data_directory(DEKI_TACTILITY_APP_ID, folder, sizeof(folder)) != ERROR_NONE)
+    {
+        return nullptr;
+    }
+    const std::string path = folder;
+    for (size_t slash = path.find('/', 1); slash != std::string::npos; slash = path.find('/', slash + 1))
+    {
+        mkdir(path.substr(0, slash).c_str(), 0777);  // already there is fine
+    }
+    mkdir(path.c_str(), 0777);
+    return std::fopen((path + "/deki.log").c_str(), "w");
+}
+
 int RunGame()
 {
+    static FILE* logFile = OpenLogFile();
+    static std::mutex logLock;  // the game's threads log too
     Deki::LogSystem::SetLogCallback(
         [](Deki::LogLevel level, const std::string& msg, const char*, int)
         {
@@ -111,6 +149,13 @@ int RunGame()
             else
             {
                 LOG_I(kTag, "%s", msg.c_str());
+                return;
+            }
+            if (logFile)
+            {
+                std::lock_guard<std::mutex> lock(logLock);
+                std::fprintf(logFile, "%s %s\n", level == Deki::LogLevel::Error ? "E" : "W", msg.c_str());
+                std::fflush(logFile);
             }
         });
 
@@ -130,6 +175,16 @@ int RunGame()
         return 1;
     }
 
+#if DEKI_TACTILITY_HAS_HTTP
+    // Unless the game set up a client of its own.
+    TactilityHttpClient http(DEKI_TACTILITY_APP_ID);
+    const bool ownHttp = !DekiHttp::GetCurrent();
+    if (ownHttp)
+    {
+        DekiHttp::SetCurrent(&http);
+    }
+#endif
+
     Deki::Engine::GetInstance().RegisterUpdate(
         [&close](uint32_t)
         {
@@ -142,6 +197,12 @@ int RunGame()
     const int result = Deki::Main();
     // The speaker's output is the device's only one: give it back.
     ShutdownAudio();
+#if DEKI_TACTILITY_HAS_HTTP
+    if (ownHttp && DekiHttp::GetCurrent() == &http)
+    {
+        DekiHttp::SetCurrent(nullptr);
+    }
+#endif
     return result;
 }
 
