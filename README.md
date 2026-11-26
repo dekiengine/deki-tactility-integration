@@ -45,7 +45,7 @@ far too much to pin there.
 So the framebuffer stays where the engine put it and rows are copied out through
 a small internal staging band (8 rows, ~5 KB), which is also where a byte-swapped
 panel format is converted. Panels that do advertise the capability skip the copy
-entirely. This mirrors what `deki-lovyangfx-integration` already does.
+entirely.
 
 `Deki::Rect` is `{left, top, right, bottom}` and half-open, which is exactly what
 `display_draw_bitmap()` expects - its end coordinates are exclusive too - so
