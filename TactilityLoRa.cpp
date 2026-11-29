@@ -21,7 +21,6 @@
 
 #if defined(DEKI_TACTILITY_TARGET) && !defined(DEKI_EDITOR) && defined(DEKI_PACKAGE_LORA)
 
-#include <chrono>
 #include <cmath>
 #include <cstring>
 #include <deque>
@@ -40,6 +39,7 @@ extern "C"
 #include <tactility/device.h>
 #include <tactility/drivers/radio.h>
 #include <tactility/error.h>
+#include <tactility/time.h>
 }
 
 namespace DekiTactility
@@ -62,10 +62,10 @@ constexpr uint32_t kSwitchTimeoutMs = 5000;
 constexpr int kPreambleLength = 8;  // deki-lora's SX1262 driver's
 constexpr size_t kQueueLimit = 8;   // the last 8, as deki-lora keeps
 
+// Tactility's clock: std::chrono's is not exported to apps.
 uint32_t NowMs()
 {
-    using namespace std::chrono;
-    return static_cast<uint32_t>(duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count());
+    return static_cast<uint32_t>(get_millis());
 }
 
 const char* ParameterName(RadioParameter parameter)
