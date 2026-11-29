@@ -15,5 +15,22 @@
     "Tactility Audio Setup": "Tactility オーディオ設定",
     "Plays Deki's audio through Tactility's speaker.": "Deki のオーディオを Tactility のスピーカーで再生します。",
     "Sample Rate": "サンプルレート",
-    "Samples per second the game plays at. Tactility resamples to the speaker's own rate, so this is the rate the game's sounds were made at.": "ゲームが再生する 1 秒あたりのサンプル数です。Tactility がスピーカー本来のレートに変換するので、ゲームの音が作られたレートを指定します。"
+    "Samples per second the game plays at. Tactility resamples to the speaker's own rate, so this is the rate the game's sounds were made at.": "ゲームが再生する 1 秒あたりのサンプル数です。Tactility がスピーカー本来のレートに変換するので、ゲームの音が作られたレートを指定します。",
+    "7 is fastest; each step up doubles the time on air and adds range": "7 が最速です。1 段上げるごとに送信時間 (エアタイム) が 2 倍になり、届く距離が伸びます",
+    "Bandwidth in kHz: 125, 250 or 500 (or 62.5 and below, written as 62, 41, 31, 20, 15, 10, 7)": "帯域幅 (kHz): 125、250、500 のどれかです (62.5 以下は 62、41、31、20、15、10、7 と書きます)",
+    "Bandwidth KHz": "帯域幅 kHz",
+    "Coding Rate": "符号化率",
+    "Coding rate 4/5 to 4/8, as 5 to 8: more is sturdier and slower": "符号化率 4/5 から 4/8 を 5 から 8 で指定します。大きいほど誤りに強く、遅くなります",
+    "Duty Cycle Percent": "デューティサイクル (%)",
+    "Frequency Hz": "周波数 Hz",
+    "Most of the time the radio may be sending, in percent: after a packet it waits until that holds. Europe's 868.0-868.6 MHz allows 1. 100 turns the limit off, where the law allows it.": "無線が送信してよい時間の上限 (パーセント) です。パケットを送った後、これを満たすまで待ちます。ヨーロッパの 868.0-868.6 MHz では 1 です。100 で制限をなくします (法律で許される場合)。",
+    "Spreading Factor": "拡散率",
+    "Sync Word": "同期ワード",
+    "Sync word: radios only hear others with the same one. 0x12 (18) private, 0x34 (52) LoRaWAN.": "同期ワードです。同じ同期ワードの無線どうしだけが受信できます。0x12 (18) はプライベート、0x34 (52) は LoRaWAN です。",
+    "Transmit power in dBm. Europe's 868.0-868.6 MHz allows 14.": "送信出力 (dBm) です。ヨーロッパの 868.0-868.6 MHz では 14 までです。",
+    "TX Power dBm": "送信出力 dBm",
+    "Carrier frequency in Hz. It must be one your region allows: 868100000 in Europe, 915000000 in the Americas. Tactility refuses one outside the region set in its settings.": "搬送波の周波数 (Hz) です。地域で許可されている周波数にしてください。ヨーロッパでは 868100000、南北アメリカでは 915000000 です。Tactility の設定で選んだ地域の外の周波数は Tactility が受け付けません。",
+    "Uses Tactility's LoRa radio for deki-lora, when the mesh is not using it.": "メッシュが使っていないときに、Tactility の LoRa 無線を deki-lora で使います。",
+    "Tactility LoRa": "Tactility LoRa",
+    "Tactility Lo Ra Setup": "Tactility LoRa セットアップ"
 }

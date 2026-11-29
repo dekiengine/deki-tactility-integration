@@ -15,5 +15,22 @@
     "Tactility Audio Setup": "Tactility 오디오 설정",
     "Plays Deki's audio through Tactility's speaker.": "Deki의 오디오를 Tactility의 스피커로 재생합니다.",
     "Sample Rate": "샘플 레이트",
-    "Samples per second the game plays at. Tactility resamples to the speaker's own rate, so this is the rate the game's sounds were made at.": "게임이 재생하는 초당 샘플 수입니다. Tactility가 스피커 고유의 레이트로 변환하므로, 게임 사운드를 만든 레이트를 지정합니다."
+    "Samples per second the game plays at. Tactility resamples to the speaker's own rate, so this is the rate the game's sounds were made at.": "게임이 재생하는 초당 샘플 수입니다. Tactility가 스피커 고유의 레이트로 변환하므로, 게임 사운드를 만든 레이트를 지정합니다.",
+    "7 is fastest; each step up doubles the time on air and adds range": "7이 가장 빠릅니다. 한 단계 올릴 때마다 전송 시간(에어타임)이 두 배가 되고 도달 거리가 늘어납니다",
+    "Bandwidth in kHz: 125, 250 or 500 (or 62.5 and below, written as 62, 41, 31, 20, 15, 10, 7)": "대역폭(kHz): 125, 250, 500 중 하나입니다 (62.5 이하는 62, 41, 31, 20, 15, 10, 7로 씁니다)",
+    "Bandwidth KHz": "대역폭 kHz",
+    "Coding Rate": "부호율",
+    "Coding rate 4/5 to 4/8, as 5 to 8: more is sturdier and slower": "부호율 4/5~4/8을 5~8로 지정합니다. 클수록 오류에 강하지만 느려집니다",
+    "Duty Cycle Percent": "듀티 사이클 (%)",
+    "Frequency Hz": "주파수 Hz",
+    "Most of the time the radio may be sending, in percent: after a packet it waits until that holds. Europe's 868.0-868.6 MHz allows 1. 100 turns the limit off, where the law allows it.": "무선 모듈이 송신할 수 있는 시간의 상한(퍼센트)입니다. 패킷을 보낸 후 이 조건을 만족할 때까지 기다립니다. 유럽의 868.0-868.6 MHz에서는 1입니다. 100이면 제한을 끕니다(법적으로 허용되는 경우).",
+    "Spreading Factor": "확산 계수",
+    "Sync Word": "동기 워드",
+    "Sync word: radios only hear others with the same one. 0x12 (18) private, 0x34 (52) LoRaWAN.": "동기 워드입니다. 같은 동기 워드를 쓰는 무선 모듈끼리만 수신할 수 있습니다. 0x12 (18)은 프라이빗, 0x34 (52)는 LoRaWAN입니다.",
+    "Transmit power in dBm. Europe's 868.0-868.6 MHz allows 14.": "송신 출력(dBm)입니다. 유럽의 868.0-868.6 MHz에서는 14까지 허용됩니다.",
+    "TX Power dBm": "송신 출력 dBm",
+    "Carrier frequency in Hz. It must be one your region allows: 868100000 in Europe, 915000000 in the Americas. Tactility refuses one outside the region set in its settings.": "반송파 주파수 (Hz)입니다. 해당 지역에서 허용되는 주파수여야 합니다: 유럽은 868100000, 아메리카는 915000000입니다. Tactility 설정에서 고른 지역을 벗어난 주파수는 Tactility가 거부합니다.",
+    "Uses Tactility's LoRa radio for deki-lora, when the mesh is not using it.": "메시가 사용하지 않을 때 Tactility의 LoRa 무선을 deki-lora에 사용합니다.",
+    "Tactility LoRa": "Tactility LoRa",
+    "Tactility Lo Ra Setup": "Tactility LoRa 설정"
 }

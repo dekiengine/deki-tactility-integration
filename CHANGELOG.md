@@ -3,6 +3,16 @@
 ## Unreleased
 
 ### Added
+- **LoRa through Tactility's radio.** A new boot step, Tactility LoRa
+  (`TactilityLoRaSetup`), gives deki-lora Tactility's LoRa radio, with the
+  same settings as SX1262 LoRa: game code is the same as on Deki's own
+  firmware. It shares the radio the way Tactility's mesh (Meshtastic or
+  MeshCore) does, through the kernel's claim: while the mesh is on the game
+  has none (`DekiLoRa::GetStatus()` is `Busy`, held by "mesh") and asks again
+  each second; it never turns the mesh off. The radio goes back to Tactility
+  when the game closes. Both platform boot scenes have the step; a project
+  whose own `platforms/` boot scene came from an earlier version adds it
+  there. It does nothing without deki-lora.
 - **The app says what it is, for the Deki store.** Every build writes
   `deki-app.json` into the app's assets: its id, name, version, the system
   and chip it is built for, the smallest screen it is laid out for, and what

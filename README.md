@@ -15,9 +15,29 @@ Hub - rather than replacing its firmware.
 | `IDisplay` | `display_draw_bitmap()` on the raw panel driver |
 | `IDekiInput` | `pointer_*` for touch, `keyboard_read_key()` for keys |
 | `IFileSystem` | `F:/` → the app's assets directory, `S:/` → its user data |
+| deki-audio's `IDekiAudio` | the device's audio stream |
+| deki-lora's `ILoRaRadio` | the kernel's LoRa radio (`radio_acquire()`, `radio_transmit()`, RX events) |
 
-Two boot SetupComponents bring them up: `TactilityDisplaySetup` and
-`TactilityInputSetup`.
+Boot SetupComponents bring them up: `TactilityDisplaySetup`,
+`TactilityInputSetup`, `TactilityAudioSetup` and `TactilityLoRaSetup`. The
+last two do nothing in a project without deki-audio or deki-lora.
+
+## LoRa and the mesh
+
+Tactility runs the LoRa radio, and its mesh (Meshtastic or MeshCore) holds it
+for as long as it is on. `TactilityLoRaSetup` asks for the radio through the
+kernel's claim (`radio_acquire()`), as the mesh does, and never drives the
+chip or turns the mesh off:
+
+- the mesh off: the game gets the radio with the step's settings, and gives
+  it back (off) when it closes;
+- the mesh on: the game has none, deki-lora's `DekiLoRa::GetStatus()` is
+  `Busy` with the holder "mesh", and the radio is asked for again each
+  second, so it becomes the game's once the user turns the mesh off.
+
+Packets are deki-lora's own (explicit header, CRC, 8-symbol preamble), so a
+Tactility device hears a board running Deki's firmware on the same settings.
+Tactility refuses settings outside the radio region chosen in its settings.
 
 ## Straight to the panel
 

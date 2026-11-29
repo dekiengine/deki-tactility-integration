@@ -39,6 +39,7 @@
 #include "TactilityAudio.h"
 #include "TactilityFileSystem.h"
 #include "TactilityHttpClient.h"
+#include "TactilityLoRa.h"
 #include "TactilityMemoryProvider.h"
 #include "TactilityRuntime.h"
 #include "TactilityTimeProvider.h"
@@ -197,6 +198,8 @@ int RunGame()
     const int result = Deki::Main();
     // The speaker's output is the device's only one: give it back.
     ShutdownAudio();
+    // And the radio, which the mesh cannot use until it is given back.
+    ShutdownLoRa();
 #if DEKI_TACTILITY_HAS_HTTP
     if (ownHttp && DekiHttp::GetCurrent() == &http)
     {

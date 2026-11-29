@@ -15,5 +15,22 @@
     "Tactility Audio Setup": "Tactility 音频设置",
     "Plays Deki's audio through Tactility's speaker.": "通过 Tactility 的扬声器播放 Deki 的音频。",
     "Sample Rate": "采样率",
-    "Samples per second the game plays at. Tactility resamples to the speaker's own rate, so this is the rate the game's sounds were made at.": "游戏播放时每秒的采样数。Tactility 会重新采样到扬声器自身的采样率，所以这里填游戏音效制作时的采样率。"
+    "Samples per second the game plays at. Tactility resamples to the speaker's own rate, so this is the rate the game's sounds were made at.": "游戏播放时每秒的采样数。Tactility 会重新采样到扬声器自身的采样率，所以这里填游戏音效制作时的采样率。",
+    "7 is fastest; each step up doubles the time on air and adds range": "7 最快；每升高一级，空中传输时间翻倍，通信距离也更远",
+    "Bandwidth in kHz: 125, 250 or 500 (or 62.5 and below, written as 62, 41, 31, 20, 15, 10, 7)": "带宽，单位 kHz：125、250 或 500（62.5 及以下写作 62、41、31、20、15、10、7）",
+    "Bandwidth KHz": "带宽 kHz",
+    "Coding Rate": "编码率",
+    "Coding rate 4/5 to 4/8, as 5 to 8: more is sturdier and slower": "编码率 4/5 到 4/8，用 5 到 8 表示：越大越抗干扰，速度也越慢",
+    "Duty Cycle Percent": "占空比 (%)",
+    "Frequency Hz": "频率 Hz",
+    "Most of the time the radio may be sending, in percent: after a packet it waits until that holds. Europe's 868.0-868.6 MHz allows 1. 100 turns the limit off, where the law allows it.": "无线电发送时间所占比例的上限，单位为百分比：发送一个数据包后，会等待直到满足此限制。欧洲 868.0-868.6 MHz 频段允许 1。设为 100 则取消限制（仅限法律允许的地区）。",
+    "Spreading Factor": "扩频因子",
+    "Sync Word": "同步字",
+    "Sync word: radios only hear others with the same one. 0x12 (18) private, 0x34 (52) LoRaWAN.": "同步字：无线电只能收到同步字相同的其他设备。0x12 (18) 为私有网络，0x34 (52) 为 LoRaWAN。",
+    "Transmit power in dBm. Europe's 868.0-868.6 MHz allows 14.": "发射功率，单位 dBm。欧洲 868.0-868.6 MHz 频段允许 14。",
+    "TX Power dBm": "发射功率 dBm",
+    "Carrier frequency in Hz. It must be one your region allows: 868100000 in Europe, 915000000 in the Americas. Tactility refuses one outside the region set in its settings.": "载波频率 (Hz)。必须是你所在地区允许的频率：欧洲为 868100000，美洲为 915000000。超出 Tactility 设置中所选地区的频率会被 Tactility 拒绝。",
+    "Uses Tactility's LoRa radio for deki-lora, when the mesh is not using it.": "在 mesh 未使用时，让 deki-lora 使用 Tactility 的 LoRa 无线电。",
+    "Tactility LoRa": "Tactility LoRa",
+    "Tactility Lo Ra Setup": "Tactility LoRa 设置"
 }

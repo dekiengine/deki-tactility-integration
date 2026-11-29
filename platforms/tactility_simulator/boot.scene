@@ -64,6 +64,33 @@
             "x": 0.0,
             "y": 0.0
           }
+        },
+        {
+          "active": true,
+          "children": [],
+          "components": [
+            {
+              "properties": {
+                "bandwidthKHz": 125,
+                "codingRate": 5,
+                "dutyCyclePercent": 1.0,
+                "frequencyHz": 868100000,
+                "spreadingFactor": 7,
+                "syncWord": 18,
+                "txPowerDbm": 14
+              },
+              "type": "DekiTactility::TactilityLoRaSetup"
+            }
+          ],
+          "id": 603,
+          "name": "Tactility LoRa",
+          "transform": {
+            "rotation": 0.0,
+            "scaleX": 1.0,
+            "scaleY": 1.0,
+            "x": 0.0,
+            "y": 0.0
+          }
         }
       ],
       "components": [
@@ -81,6 +108,10 @@
               {
                 "id": 602,
                 "typeId": 929566779
+              },
+              {
+                "id": 603,
+                "typeId": 3030370505
               }
             ]
           },
