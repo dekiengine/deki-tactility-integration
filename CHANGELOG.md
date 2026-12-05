@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.50.0
 
 ### Added
 - **LoRa through Tactility's radio.** A new boot step, Tactility LoRa
@@ -22,6 +22,8 @@
   the build rather than being left out.
 
 ### Changed
+- `minEngine` 0.50.0: uses what is new in engine 0.50.0, so an older editor keeps
+  this package's previous version.
 - **Sound goes through deki-audio's mixer.** The speaker is a mixer output:
   a thread of the game's own mixes and writes to Tactility's audio stream,
   as the SDK asks (never the main or LVGL thread), so many audios play at
