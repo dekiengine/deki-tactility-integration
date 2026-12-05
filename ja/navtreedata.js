@@ -30,14 +30,17 @@ var NAVTREE =
     [ "コンポーネントリファレンス", "index.html#component-reference", [
       [ "TactilityAudioSetup", "index.html#c-tactilityaudiosetup", null ],
       [ "TactilityDisplaySetup", "index.html#c-tactilitydisplaysetup", null ],
-      [ "TactilityInputSetup", "index.html#c-tactilityinputsetup", null ]
+      [ "TactilityInputSetup", "index.html#c-tactilityinputsetup", null ],
+      [ "TactilityLoRaSetup", "index.html#c-tactilitylorasetup", null ]
     ] ],
     [ "変更履歴", "index.html#changelog", [
-      [ "0.40.0", "index.html#autotoc_md0", null ],
-      [ "Changed", "index.html#autotoc_md1", null ],
-      [ "Fixed", "index.html#autotoc_md2", null ],
-      [ "0.30.1", "index.html#autotoc_md3", null ],
-      [ "Fixed", "index.html#autotoc_md4", null ]
+      [ "0.50.0", "index.html#autotoc_md0", null ],
+      [ "Added", "index.html#autotoc_md1", null ],
+      [ "Changed", "index.html#autotoc_md2", null ],
+      [ "Fixed", "index.html#autotoc_md3", null ],
+      [ "0.40.0", "index.html#autotoc_md4", null ],
+      [ "Changed", "index.html#autotoc_md5", null ],
+      [ "Fixed", "index.html#autotoc_md6", null ]
     ] ]
   ] ]
 ];
