@@ -30,8 +30,8 @@ std::string Reason(const char* what)
 {
     char text[160];
     std::snprintf(text, sizeof(text), "%s, %u bytes of internal RAM free, %u in one block", what,
-                  static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)),
-                  static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL)));
+                  static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL)),  // deki-alloc-ok: asks the size, allocates nothing
+                  static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL)));  // deki-alloc-ok: asks the size, allocates nothing
     return text;
 }
 

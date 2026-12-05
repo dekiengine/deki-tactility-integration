@@ -51,6 +51,7 @@ extern "C" int __cxa_atexit(void (*destructor)(void*), void* object, void*)
     if (g_DestructorCount == g_DestructorCapacity)
     {
         const size_t capacity = g_DestructorCapacity == 0 ? 64 : g_DestructorCapacity * 2;
+        // deki-alloc-ok: statics register here before the engine and its memory exist
         auto* grown = static_cast<Destructor*>(std::realloc(g_Destructors, capacity * sizeof(Destructor)));
         if (grown == nullptr)
         {
