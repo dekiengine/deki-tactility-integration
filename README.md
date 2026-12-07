@@ -56,16 +56,15 @@ the T-Deck and Cardputer work.
 
 ## Band staging, and why
 
-`display_draw_bitmap()` may DMA straight out of the pointer it is given:
-Tactility defines `DISPLAY_CAPABILITY_PREFER_EXTERNAL_RAM` as a panel's promise
-that it does *not*. Without that capability the source must be DMA-capable
-memory, which on ESP32 means internal RAM - and a 320×240 RGB565 frame is 150 KB,
-far too much to pin there.
+`display_draw_bitmap()` may DMA straight out of the pointer it is given, so the
+source must be DMA-capable memory, which on ESP32 means internal RAM - and a
+320×240 RGB565 frame is 150 KB, far too much to pin there.
 
 So the framebuffer stays where the engine put it and rows are copied out through
 a small internal staging band (8 rows, ~5 KB), which is also where a byte-swapped
-panel format is converted. Panels that do advertise the capability skip the copy
-entirely.
+panel format is converted. Every panel is staged: whether a panel can read
+external RAM is a setting of the device's firmware (`lvgl.preferExternalRam`),
+which an app cannot read.
 
 `Deki::Rect` is `{left, top, right, bottom}` and half-open, which is exactly what
 `display_draw_bitmap()` expects - its end coordinates are exclusive too - so

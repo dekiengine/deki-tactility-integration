@@ -24,13 +24,13 @@ namespace DekiTactility
 /// `display_draw_bitmap()` directly, as Tactility's own GraphicsDemo does.
 ///
 /// Why band staging: `display_draw_bitmap()` may DMA straight out of the
-/// pointer it is given; DISPLAY_CAPABILITY_PREFER_EXTERNAL_RAM is the panel's
-/// promise that it does not. Without that capability the source must be
-/// DMA-capable memory, which on ESP32 means internal RAM, and a whole 320x240
-/// RGB565 frame (150 KB) does not fit there. So the framebuffer stays where
-/// the engine put it (usually PSRAM) and is copied out in `kBandRows`-row
-/// bands through a small internal staging buffer, as LovyanGFXDisplay does.
-/// A panel with PREFER_EXTERNAL_RAM gets the engine's rows directly.
+/// pointer it is given, so the source must be DMA-capable memory, which on
+/// ESP32 means internal RAM, and a whole 320x240 RGB565 frame (150 KB) does
+/// not fit there. So the framebuffer stays where the engine put it (usually
+/// PSRAM) and is copied out in `kBandRows`-row bands through a small internal
+/// staging buffer, as LovyanGFXDisplay does. Every panel is staged: whether a
+/// panel can read external RAM is a setting of the device's firmware
+/// (lvgl.preferExternalRam), which an app cannot read.
 ///
 /// Why a present task: Tactility's `display_draw_bitmap()` returns only once
 /// the panel has the pixels, so sending a frame from the game loop stalls it
@@ -100,9 +100,6 @@ private:
     struct Device* m_Device = nullptr;
     bool m_Initialized = false;
     bool m_StoppedLvgl = false;
-    /// The panel promises not to DMA from the given pointer, so staging can be
-    /// skipped.
-    bool m_CanDrawFromExternalRam = false;
     /// The panel wants the other byte order, so every pixel is swapped while
     /// staging.
     bool m_NeedsByteSwap = false;

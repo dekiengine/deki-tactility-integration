@@ -134,25 +134,20 @@ bool TactilityDisplay::Initialize(int32_t width, int32_t height)
                          static_cast<int>(height), static_cast<int>(m_DisplayWidth), static_cast<int>(m_DisplayHeight));
     }
 
-    // A panel that promises never to DMA from the caller's pointer gets the
-    // engine's rows directly, with no staging copy.
-    m_CanDrawFromExternalRam = display_has_capability(m_Device, DISPLAY_CAPABILITY_PREFER_EXTERNAL_RAM);
-
-    if (!m_CanDrawFromExternalRam || m_NeedsByteSwap)
+    // Every panel is sent rows through the staging band: an app cannot ask
+    // Tactility whether a panel reads external RAM (see the header).
+    m_BandBytes = Deki::FrameBufferBytes(m_PanelFormat, m_DisplayWidth, kBandRows);
+    // DMA-capable, not merely internal: the peripheral cannot reach some
+    // internal regions, and a panel reading one corrupts the display without
+    // any error.
+    m_Band = (uint8_t*)Deki::Memory::AllocateDma(m_BandBytes, Deki::Memory::Internal);
+    if (m_Band == nullptr)
     {
-        m_BandBytes = Deki::FrameBufferBytes(m_PanelFormat, m_DisplayWidth, kBandRows);
-        // DMA-capable, not merely internal: the peripheral cannot reach some
-        // internal regions, and a panel reading one corrupts the display
-        // without any error.
-        m_Band = (uint8_t*)Deki::Memory::AllocateDma(m_BandBytes, Deki::Memory::Internal);
-        if (m_Band == nullptr)
-        {
-            DEKI_LOG_ERROR("TactilityDisplay: no room for a %zu byte staging band in DMA-capable "
-                           "internal RAM",
-                           m_BandBytes);
-            Shutdown();
-            return false;
-        }
+        DEKI_LOG_ERROR("TactilityDisplay: no room for a %zu byte staging band in DMA-capable "
+                       "internal RAM",
+                       m_BandBytes);
+        Shutdown();
+        return false;
     }
 
     // The panel still holds whatever LVGL last drew.
@@ -160,8 +155,8 @@ bool TactilityDisplay::Initialize(int32_t width, int32_t height)
 
     m_Initialized = true;
     const bool async = StartAsyncPresent();
-    DEKI_LOG_INFO("TactilityDisplay: %dx%d, format %d, staging=%s, frames sent %s", static_cast<int>(m_DisplayWidth),
-                  static_cast<int>(m_DisplayHeight), static_cast<int>(panelFormat), m_Band ? "yes" : "direct",
+    DEKI_LOG_INFO("TactilityDisplay: %dx%d, format %d, frames sent %s", static_cast<int>(m_DisplayWidth),
+                  static_cast<int>(m_DisplayHeight), static_cast<int>(panelFormat),
                   async ? "from the other core" : "as drawn");
     return true;
 }
@@ -478,12 +473,6 @@ void TactilityDisplay::PushRect(const uint8_t* framebuffer, int fbWidth, Deki::C
     const size_t rowBytes = static_cast<size_t>(rectWidth) * bpp;
     const size_t fbStride = static_cast<size_t>(fbWidth) * bpp;
 
-    // A full-width rect out of a buffer the panel may read directly needs no
-    // staging at all: its rows are already contiguous. A narrower one from such
-    // a buffer has no band to gather into, so each row goes on its own.
-    const bool direct = (m_Band == nullptr) && (x0 == 0) && (x1 == fbWidth);
-    const bool rowByRow = (m_Band == nullptr) && !direct;
-
     auto draw = [&](int32_t top, int32_t bottom, const uint8_t* source)
     {
         if (device_try_lock(m_Device, kLockTimeoutTicks))
@@ -511,46 +500,27 @@ void TactilityDisplay::PushRect(const uint8_t* framebuffer, int fbWidth, Deki::C
         }
     };
 
-    if (rowByRow)
-    {
-        for (int32_t y = y0; y < y1; ++y)
-        {
-            draw(y, y + 1, framebuffer + static_cast<size_t>(y) * fbStride + static_cast<size_t>(x0) * bpp);
-        }
-        return;
-    }
-
     for (int32_t y = y0; y < y1; y += kBandRows)
     {
         const int32_t bandEnd = (y + kBandRows < y1) ? (y + kBandRows) : y1;
         const int32_t bandRows = bandEnd - y;
 
-        const uint8_t* source;
-        if (direct)
+        // Gather the band's rows into the staging buffer, converting on the
+        // way if the panel wants the other byte order.
+        for (int32_t r = 0; r < bandRows; ++r)
         {
-            source = framebuffer + static_cast<size_t>(y) * fbStride;
-        }
-        else
-        {
-            // Gather the band's rows into the staging buffer, converting on the
-            // way if the panel wants the other byte order.
-            for (int32_t r = 0; r < bandRows; ++r)
+            const uint8_t* src = framebuffer + static_cast<size_t>(y + r) * fbStride + static_cast<size_t>(x0) * bpp;
+            uint8_t* dst = m_Band + static_cast<size_t>(r) * rowBytes;
+            if (m_NeedsByteSwap)
             {
-                const uint8_t* src =
-                    framebuffer + static_cast<size_t>(y + r) * fbStride + static_cast<size_t>(x0) * bpp;
-                uint8_t* dst = m_Band + static_cast<size_t>(r) * rowBytes;
-                if (m_NeedsByteSwap)
-                {
-                    CopySwapped16(dst, src, static_cast<size_t>(rectWidth));
-                }
-                else
-                {
-                    std::memcpy(dst, src, rowBytes);
-                }
+                CopySwapped16(dst, src, static_cast<size_t>(rectWidth));
             }
-            source = m_Band;
+            else
+            {
+                std::memcpy(dst, src, rowBytes);
+            }
         }
-        draw(y, bandEnd, source);
+        draw(y, bandEnd, m_Band);
     }
 }
 

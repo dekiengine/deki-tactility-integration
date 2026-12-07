@@ -11,6 +11,12 @@
     https address such as `https://store.dekiengine.com` could not be
     reached. Tactility now offers TLS 1.3 beside 1.2, so a server that takes
     only TLS 1.3 is reachable.
+  - **Every panel is sent rows through the staging band.** Tactility dropped
+    `DISPLAY_CAPABILITY_PREFER_EXTERNAL_RAM`, which let a panel take the
+    engine's rows straight from external RAM; that is now a setting of the
+    device's firmware, which an app cannot read. The T-Deck never had it, so
+    nothing changes there; a panel that had it (some AMOLED and e-paper
+    boards) pays the small copy it skipped before.
 
 ## 0.50.0
 
