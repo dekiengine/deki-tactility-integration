@@ -38,6 +38,12 @@ public:
     std::string FetchUrl(const std::string& url) override;
     Response Get(const std::string& url, const HeaderList& headers = {}, uint32_t timeoutMs = 15000) override;
 
+    /// The download is stopped once its file is past the limit, and the file
+    /// is measured again before it is read into memory: a FAT file system
+    /// shows the size only once the file is closed.
+    Response GetAtMost(const std::string& url, uint64_t maxBytes, const HeaderList& headers = {},
+                       uint32_t timeoutMs = 15000) override;
+
     bool CanDownload() const override { return true; }
     int Download(const std::string& url, const std::string& path, const DownloadOptions& options = {}) override;
 

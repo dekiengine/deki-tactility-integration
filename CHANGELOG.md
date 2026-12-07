@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Added
+- **`GetAtMost` on Tactility** (deki-http's size limit for `Get`): the
+  download is stopped once its file is past the limit, and the file is
+  measured again before it is read into memory, since a FAT card shows a
+  file's size only once it is closed. Before, `Get` wrote any size to the
+  card and then read all of it into RAM.
+
 ### Changed
 - **Tactility pinned to 9b90538e5ba4** (main on 2026-12-05, still
   0.8.0-dev). Firmware for a device must be from this commit or later.

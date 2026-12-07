@@ -81,6 +81,12 @@ std::string TactilityHttpClient::FetchUrl(const std::string& url)
 TactilityHttpClient::Response TactilityHttpClient::Get(const std::string& url, const HeaderList& headers,
                                                        uint32_t timeoutMs)
 {
+    return GetAtMost(url, 0, headers, timeoutMs);
+}
+
+TactilityHttpClient::Response TactilityHttpClient::GetAtMost(const std::string& url, uint64_t maxBytes,
+                                                             const HeaderList& headers, uint32_t timeoutMs)
+{
     (void)headers;  // Tactility's download sends none
     Response response;
     const std::string path = TempPath();
@@ -91,8 +97,20 @@ TactilityHttpClient::Response TactilityHttpClient::Get(const std::string& url, c
     }
     DownloadOptions options;
     options.stallTimeoutMs = timeoutMs;
+    options.maxBytes = maxBytes;
     response.status = Fetch(url, path, options, response.error);
-    if (response.status >= 200 && response.status <= 299 && !ReadWhole(path, response.body))
+    // Measured again before it is read: on FAT the size seen while it
+    // downloaded may have been none at all.
+    struct stat info{};
+    if (maxBytes > 0 && response.status >= 200 && response.status <= 299 &&
+        (stat(path.c_str(), &info) != 0 || static_cast<uint64_t>(info.st_size) > maxBytes))
+    {
+        DEKI_LOG_WARNING("TactilityHttpClient: %s is larger than %llu bytes", url.c_str(),
+                         static_cast<unsigned long long>(maxBytes));
+        response.status = -1;
+        response.error = "the answer was too large";
+    }
+    else if (response.status >= 200 && response.status <= 299 && !ReadWhole(path, response.body))
     {
         response.status = -1;
         response.body.clear();
