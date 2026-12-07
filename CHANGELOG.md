@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- **Tactility pinned to 9b90538e5ba4** (main on 2026-12-05, still
+  0.8.0-dev). Firmware for a device must be from this commit or later.
+  - **https is checked, and TLS 1.3 works.** A download with no certificates
+    of its own (the store's) is checked against Tactility's trusted root
+    certificates; before, Tactility needed the app to give it one, so an
+    https address such as `https://store.dekiengine.com` could not be
+    reached. Tactility now offers TLS 1.3 beside 1.2, so a server that takes
+    only TLS 1.3 is reachable.
+
 ## 0.50.0
 
 ### Added

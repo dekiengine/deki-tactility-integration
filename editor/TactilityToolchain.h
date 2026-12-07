@@ -39,10 +39,12 @@ namespace DekiEditor
 
 struct TactilityPin
 {
-    // Head of Tactility main on 2026-11-15, still 0.8.0-dev and built with
-    // ESP-IDF v6.1.
+    // Head of Tactility main on 2026-12-05, still 0.8.0-dev and built with
+    // ESP-IDF v6.1. From 2026-11-22 Tactility's https offers TLS 1.3 beside
+    // 1.2 and checks a server against its own trusted root certificates when
+    // an app gives none.
     static constexpr const char* kRepository = "https://github.com/TactilityProject/Tactility.git";
-    static constexpr const char* kCommit = "6e4b989f76cf39dd7a6b3bbc6416d69ffc059c72";
+    static constexpr const char* kCommit = "9b90538e5ba45ac625756c4171a0456936ca5b5d";
     static constexpr const char* kVersion = "0.8.0-dev";
     // What release-sdk-esp32.py records in the SDK and CI sets explicitly.
     static constexpr const char* kIdfMajorMinor = "6.1";

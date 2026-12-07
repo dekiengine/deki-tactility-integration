@@ -10,8 +10,9 @@
 // cannot POST: Tactility's download has neither.
 //
 // An https address is checked against the certificates given with
-// SetCertificates (PEM); without them only http works, which suits a store or
-// a server on the local network.
+// SetCertificates (PEM), or, when none are given, against Tactility's own
+// trusted root certificates (its certificate bundle), as a browser would.
+// Tactility offers TLS 1.3 and 1.2.
 
 #if __has_include("IDekiHttpClient.h") && __has_include(<http/download.h>) && !defined(DEKI_EDITOR)
 #define DEKI_TACTILITY_HAS_HTTP 1
