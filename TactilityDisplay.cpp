@@ -140,7 +140,7 @@ bool TactilityDisplay::Initialize(int32_t width, int32_t height)
     // DMA-capable, not merely internal: the peripheral cannot reach some
     // internal regions, and a panel reading one corrupts the display without
     // any error.
-    m_Band = (uint8_t*)Deki::Memory::AllocateDma(m_BandBytes, Deki::Memory::Internal);
+    m_Band = static_cast<uint8_t*>(Deki::Memory::AllocateDma(m_BandBytes, Deki::Memory::Internal));
     if (m_Band == nullptr)
     {
         DEKI_LOG_ERROR("TactilityDisplay: no room for a %zu byte staging band in DMA-capable "
@@ -201,7 +201,7 @@ bool TactilityDisplay::StartAsyncPresent()
 #endif
 }
 
-void TactilityDisplay::PresentTaskMain(void* arg)
+void TactilityDisplay::PresentTaskMain([[maybe_unused]] void* arg)
 {
 #if DEKI_TACTILITY_ASYNC_PRESENT
     auto* self = static_cast<TactilityDisplay*>(arg);
@@ -235,13 +235,12 @@ void TactilityDisplay::PresentTaskMain(void* arg)
             vTaskDelay(1);
         }
     }
-#else
-    (void)arg;
 #endif
 }
 
-void TactilityDisplay::QueueFrame(const uint8_t* framebuffer, int width, int height, const Deki::Rect* rects,
-                                  int32_t count)
+void TactilityDisplay::QueueFrame([[maybe_unused]] const uint8_t* framebuffer, [[maybe_unused]] int width,
+                                  [[maybe_unused]] int height, [[maybe_unused]] const Deki::Rect* rects,
+                                  [[maybe_unused]] int32_t count)
 {
 #if DEKI_TACTILITY_ASYNC_PRESENT
     // Waits only while both copies are queued or being sent.
@@ -280,12 +279,6 @@ void TactilityDisplay::QueueFrame(const uint8_t* framebuffer, int width, int hei
     }
     xQueueSend(static_cast<QueueHandle_t>(m_FrameReady), &index, portMAX_DELAY);
 
-#else
-    (void)framebuffer;
-    (void)width;
-    (void)height;
-    (void)rects;
-    (void)count;
 #endif
 }
 
@@ -556,9 +549,8 @@ bool TactilityDisplay::ProcessEvents()
     return true;
 }
 
-void TactilityDisplay::SetBacklight(bool on)
+void TactilityDisplay::SetBacklight([[maybe_unused]] bool on)
 {
-    (void)on;
     // Tactility exports display_get_backlight but no setter, and the backlight
     // belongs to the OS, so this does nothing.
 }

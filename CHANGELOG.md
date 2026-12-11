@@ -24,6 +24,9 @@
     device's firmware, which an app cannot read. The T-Deck never had it, so
     nothing changes there; a panel that had it (some AMOLED and e-paper
     boards) pays the small copy it skipped before.
+- Code moved off C idioms, with no change in behaviour: `[[maybe_unused]]` in
+  place of `(void)x`, `()` in place of `(void)` in parameter lists, named
+  casts in place of C casts.
 
 ## 0.50.0
 

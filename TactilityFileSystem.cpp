@@ -52,15 +52,14 @@ bool IsFile(const std::string& path)
 
 // Makes the folders on the way to the file `path`, as the desktop does: a
 // game writing "F:/saves/slot1.dat" should not have to make "saves" first.
-void MakeParents(const std::string& path)
+// The host build opens no files, so there it does nothing.
+void MakeParents([[maybe_unused]] const std::string& path)
 {
 #if defined(DEKI_TACTILITY_TARGET)
     for (size_t slash = path.find('/', 1); slash != std::string::npos; slash = path.find('/', slash + 1))
     {
         mkdir(path.substr(0, slash).c_str(), 0775);
     }
-#else
-    (void)path;  // the host build opens no files
 #endif
 }
 }  // namespace

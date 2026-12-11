@@ -31,7 +31,7 @@ using namespace DekiTactility;
 extern "C"
 {
     /// Registers the deki-tactility components, if not done yet.
-    DEKI_TACTILITY_API int DekiTactilityEnsureRegistered(void)
+    DEKI_TACTILITY_API int DekiTactilityEnsureRegistered()
     {
         if (s_TactilityRegistered)
         {
@@ -48,12 +48,12 @@ extern "C"
     // Plugin metadata (for dynamic loading compatibility)
     // =============================================================================
 
-    DEKI_PLUGIN_API const char* DekiPluginGetName(void)
+    DEKI_PLUGIN_API const char* DekiPluginGetName()
     {
         return "Deki Tactility Package";
     }
 
-    DEKI_PLUGIN_API const char* DekiPluginGetVersion(void)
+    DEKI_PLUGIN_API const char* DekiPluginGetVersion()
     {
 #ifdef DEKI_PACKAGE_VERSION
         return DEKI_PACKAGE_VERSION;
@@ -62,17 +62,17 @@ extern "C"
 #endif
     }
 
-    DEKI_PLUGIN_API int DekiPluginInit(void)
+    DEKI_PLUGIN_API int DekiPluginInit()
     {
         return 0;
     }
 
-    DEKI_PLUGIN_API void DekiPluginShutdown(void)
+    DEKI_PLUGIN_API void DekiPluginShutdown()
     {
         s_TactilityRegistered = false;
     }
 
-    DEKI_PLUGIN_API int DekiPluginGetComponentCount(void)
+    DEKI_PLUGIN_API int DekiPluginGetComponentCount()
     {
         return ::DekiTactilityGetAutoComponentCount();
     }
@@ -82,12 +82,12 @@ extern "C"
         return ::DekiTactilityGetAutoComponentMeta(index);
     }
 
-    DEKI_PLUGIN_API void DekiPluginRegisterComponents(void)
+    DEKI_PLUGIN_API void DekiPluginRegisterComponents()
     {
         DekiTactilityEnsureRegistered();
     }
 
-    DEKI_TACTILITY_API const char* DekiTactilityGetName(void)
+    DEKI_TACTILITY_API const char* DekiTactilityGetName()
     {
         return "Tactility";
     }

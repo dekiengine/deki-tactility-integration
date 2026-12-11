@@ -84,10 +84,11 @@ TactilityHttpClient::Response TactilityHttpClient::Get(const std::string& url, c
     return GetAtMost(url, 0, headers, timeoutMs);
 }
 
+// Tactility's download sends no headers, so `headers` goes unused.
 TactilityHttpClient::Response TactilityHttpClient::GetAtMost(const std::string& url, uint64_t maxBytes,
-                                                             const HeaderList& headers, uint32_t timeoutMs)
+                                                             [[maybe_unused]] const HeaderList& headers,
+                                                             uint32_t timeoutMs)
 {
-    (void)headers;  // Tactility's download sends none
     Response response;
     const std::string path = TempPath();
     if (path.empty())

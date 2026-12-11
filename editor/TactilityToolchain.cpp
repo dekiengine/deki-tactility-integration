@@ -818,14 +818,11 @@ std::string TactilitySdk::Build(const std::string& platform, const std::string& 
     return {};
 }
 
-std::string TactilitySdk::EnsureSimulator(int width, int height, const std::function<void(const std::string&)>& onLine,
-                                          const std::atomic<bool>* cancel)
+std::string TactilitySdk::EnsureSimulator([[maybe_unused]] int width, [[maybe_unused]] int height,
+                                          [[maybe_unused]] const std::function<void(const std::string&)>& onLine,
+                                          [[maybe_unused]] const std::atomic<bool>* cancel)
 {
 #ifdef _WIN32
-    (void)width;
-    (void)height;
-    (void)onLine;
-    (void)cancel;
     return "the Tactility simulator runs on Linux only";
 #else
     // The simulator's device profile of this size, either way round.

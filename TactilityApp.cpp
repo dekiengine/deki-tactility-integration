@@ -211,11 +211,8 @@ int RunGame()
 
 }  // namespace
 
-extern "C" int main(int argc, char* argv[])
+extern "C" int main([[maybe_unused]] int argc, [[maybe_unused]] char* argv[])
 {
-    (void)argc;
-    (void)argv;
-
     // Before anything touches a static: on a device nothing has constructed
     // them yet (TactilityRuntime.h).
     RunStaticConstructors();
