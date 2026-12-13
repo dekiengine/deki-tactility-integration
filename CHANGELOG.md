@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.60.0
 
 ### Added
 - **`GetAtMost` on Tactility** (deki-http's size limit for `Get`): the
