@@ -282,6 +282,8 @@ public:
 
     const char* GetName() const override { return "Tactility App"; }
     std::string GetFrameworkId() const override { return "tactility"; }
+    // The deepest seen: ESP-IDF's mbedtls, under build/cmake-build-<chip>/esp-idf/mbedtls/...
+    size_t LongestBuildPath(const std::string& projectPath) const override { return projectPath.size() + 236; }
     const char* GetDescription() const override
     {
         return TrMark("Build as a loadable app for a device running Tactility, or for its simulator");
