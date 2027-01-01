@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- **`std::format` in a Tactility app.** An app that formatted a number with a
+  decimal point, or used `std::to_chars` on one, did not build: "functions
+  the app calls are not exported by Tactility". Tactility's firmware exports
+  only the whole-number half of it to apps, so the package now brings the
+  rest. The text is the same as on every other device. The Deki Demo uses it
+  and builds for the T-Deck Plus again.
+
 ## 0.60.0
 
 ### Added

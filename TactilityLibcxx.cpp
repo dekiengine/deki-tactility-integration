@@ -2,8 +2,8 @@
 // export to apps (see TactilityLibc.c for why they are defined in the app).
 //
 // These are the out-of-line parts of std::unordered_map/set, std::list,
-// std::make_shared and erasing from a std::map/set that live in libstdc++.so
-// rather than in its headers. Every
+// std::make_shared, erasing from a std::map/set, and std::format that live in
+// libstdc++.so rather than in its headers. Every
 // caller is inside the app, so they only have to agree with each other, not
 // with the firmware's copies: the hash need not be libstdc++'s, and the bucket
 // counts need only be primes the policy then keeps to.
@@ -13,6 +13,7 @@
 #include <pthread.h>
 #include <unistd.h>
 
+#include <charconv>
 #include <chrono>
 #include <condition_variable>
 #include <cstddef>
@@ -22,12 +23,15 @@
 #include <ctime>
 #include <exception>
 #include <list>
+#include <locale>
 #include <memory>
+#include <string>
 #include <thread>
 #include <typeinfo>
 #include <unordered_map>
 #include <utility>
 
+#include "TactilityFloatText.h"
 #include "TactilityTreeErase.h"
 
 namespace
@@ -301,6 +305,82 @@ void terminate() noexcept
 _Rb_tree_node_base* _Rb_tree_rebalance_for_erase(_Rb_tree_node_base* const z, _Rb_tree_node_base& header) throw()
 {
     return DekiTactility::RebalanceForErase(z, header);
+}
+
+// std::format. It writes floats with these; see TactilityFloatText.h.
+to_chars_result to_chars(char* first, char* last, float value) noexcept
+{
+    return DekiTactility::FloatToChars(first, last, value);
+}
+
+to_chars_result to_chars(char* first, char* last, float value, chars_format format) noexcept
+{
+    return DekiTactility::FloatToChars(first, last, value, format);
+}
+
+to_chars_result to_chars(char* first, char* last, float value, chars_format format, int precision) noexcept
+{
+    return DekiTactility::FloatToChars(first, last, value, format, precision);
+}
+
+to_chars_result to_chars(char* first, char* last, double value) noexcept
+{
+    return DekiTactility::FloatToChars(first, last, value);
+}
+
+to_chars_result to_chars(char* first, char* last, double value, chars_format format) noexcept
+{
+    return DekiTactility::FloatToChars(first, last, value, format);
+}
+
+to_chars_result to_chars(char* first, char* last, double value, chars_format format, int precision) noexcept
+{
+    return DekiTactility::FloatToChars(first, last, value, format, precision);
+}
+
+// And it asks a std::locale how to write a number with the 'L' option. There
+// is one locale here, the classic one ("C"), with no facets: std::format sees
+// that it is the classic one and writes the number plainly.
+locale::locale() noexcept : _M_impl(nullptr)
+{
+}
+
+locale::locale(const locale& other) noexcept : _M_impl(other._M_impl)
+{
+}
+
+locale::~locale() noexcept = default;
+
+const locale& locale::classic()
+{
+    // Zeroed memory, as a locale of its own would need a guard and a
+    // destructor at exit.
+    alignas(locale) static constinit unsigned char s_Classic[sizeof(locale)] = {};
+    return *reinterpret_cast<const locale*>(s_Classic);
+}
+
+bool locale::operator==(const locale&) const noexcept
+{
+    return true;
+}
+
+string locale::name() const
+{
+    return "C";
+}
+
+// What looking up a facet starts with. Only a bool with 'L' gets here
+// ("{:L}"), for the locale's word for true, which there is none of.
+size_t locale::id::_M_id() const noexcept
+{
+    abort();
+}
+
+template locale::id numpunct<char>::id;
+
+void __throw_bad_cast()
+{
+    abort();
 }
 
 }  // namespace std
