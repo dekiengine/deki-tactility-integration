@@ -6,8 +6,6 @@ var NAVTREEINDEX0 =
 "index.html#autotoc_md2":[3,2],
 "index.html#autotoc_md3":[3,3],
 "index.html#autotoc_md4":[3,4],
-"index.html#autotoc_md5":[3,5],
-"index.html#autotoc_md6":[3,6],
 "index.html#c-tactilityaudiosetup":[2,0],
 "index.html#c-tactilitydisplaysetup":[2,1],
 "index.html#c-tactilityinputsetup":[2,2],

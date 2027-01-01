@@ -83,7 +83,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-tactility-integration<span id="projectnumber">&#160;0.71.1</span>
+   <div id="projectname">deki-tactility-integration<span id="projectnumber">&#160;0.72.0</span>
    </div>
    <div id="projectbrief">Deki package reference</div>
   </td>
@@ -141,7 +141,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-tactility-integration.png" alt=""/>
 </div>
     <p>Runs a Deki game as a Tactility app. Builds and installs a device app or into the Tactility simulator. Experimental</p>
-<p>Repository: <a href="https://github.com/dekiengine/deki-tactility-integration">github.com/dekiengine/deki-tactility-integration</a> · Latest release: 0.60.0 · Needs engine 0.50.0+ · Requires: <a href="https://dekiengine.github.io/deki-input/">deki-input</a></p>
+<p>Repository: <a href="https://github.com/dekiengine/deki-tactility-integration">github.com/dekiengine/deki-tactility-integration</a> · Latest release: 0.72.0 · Needs engine 0.50.0+ · Requires: <a href="https://dekiengine.github.io/deki-input/">deki-input</a></p>
 <p>Install with <span class="tt">DekiEditor --packages-add deki-tactility-integration &lt;project&gt;</span>, or from the Package Manager. The engine's own components and C++ API are in the <a href="https://dekiengine.github.io/docs/">Deki docs</a>.</p>
 <p>Shown in the editor as <b>Tactility Integration</b>.</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -223,13 +223,21 @@ TactilityLoRaSetup</h2>
 <h1 class="doxsection"><a class="anchor" id="changelog"></a>
 Changelog</h1>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.60.0</h2>
+0.72.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Fixed</h2>
+<ul>
+<li><b><span class="tt">std::format</span> in a Tactility app.</b> An app that formatted a number with a decimal point, or used <span class="tt">std::to_chars</span> on one, did not build: "functions
+  the app calls are not exported by Tactility". Tactility's firmware exports only the whole-number half of it to apps, so the package now brings the rest. The text is the same as on every other device. The Deki Demo uses it and builds for the T-Deck Plus again.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.60.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Added</h2>
 <ul>
 <li><b><span class="tt">GetAtMost</span> on Tactility</b> (deki-http's size limit for <span class="tt">Get</span>): the download is stopped once its file is past the limit, and the file is measured again before it is read into memory, since a FAT card shows a file's size only once it is closed. Before, <span class="tt">Get</span> wrote any size to the card and then read all of it into RAM.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
 Changed</h2>
 <ul>
 <li><b>Tactility pinned to 9b90538e5ba4</b> (main on 2026-12-05, still 0.8.0-dev). Firmware for a device must be from this commit or later.<ul>
@@ -239,37 +247,9 @@ Changed</h2>
 </li>
 <li>Code moved off C idioms, with no change in behaviour: <span class="tt">[[maybe_unused]]</span> in place of <span class="tt">(void)x</span>, <span class="tt">()</span> in place of <span class="tt">(void)</span> in parameter lists, named casts in place of C casts.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-0.50.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
-Added</h2>
-<ul>
-<li><b>LoRa through Tactility's radio.</b> A new boot step, Tactility LoRa (<span class="tt">TactilityLoRaSetup</span>), gives deki-lora Tactility's LoRa radio, with the same settings as SX1262 LoRa: game code is the same as on Deki's own firmware. It shares the radio the way Tactility's mesh (Meshtastic or MeshCore) does, through the kernel's claim: while the mesh is on the game has none (<span class="tt">DekiLoRa::GetStatus()</span> is <span class="tt">Busy</span>, held by "mesh") and asks again each second; it never turns the mesh off. The radio goes back to Tactility when the game closes. Both platform boot scenes have the step; a project whose own <span class="tt">platforms/</span> boot scene came from an earlier version adds it there. It does nothing without deki-lora.</li>
-<li><b>The app says what it is, for the Deki store.</b> Every build writes <span class="tt">deki-app.json</span> into the app's assets: its id, name, version, the system and chip it is built for, the smallest screen it is laid out for, and what a device must have for it, from the <span class="tt">deviceNeeds</span> of the packages it compiles. The store's upload page reads it, so a developer types none of it. A package need that is not lowercase letters, digits and <span class="tt">-</span> stops the build rather than being left out.</li>
-</ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
-Changed</h2>
-<ul>
-<li><span class="tt">minEngine</span> 0.50.0: uses what is new in engine 0.50.0, so an older editor keeps this package's previous version.</li>
-<li><b>Sound goes through deki-audio's mixer.</b> The speaker is a mixer output: a thread of the game's own mixes and writes to Tactility's audio stream, as the SDK asks (never the main or LVGL thread), so many audios play at once, with streaming and per-target conversion. It plays at 22050 Hz.</li>
-<li><b>The game's volume is Tactility's.</b> It starts at Tactility's level, and <span class="tt">DekiAudio::SetMasterVolume</span> (a volume slider in the game) moves Tactility's own volume, which Tactility keeps after the game closes. 0 mutes, since Tactility's 0% is quiet but not silent; turning it up unmutes. <span class="tt">initialVolume</span> is gone.</li>
-<li><b>Tactility pinned to 6e4b989f76cf</b> (main on 2026-11-15, still 0.8.0-dev). Firmware for a device must be from this commit or later: the development server and app install changed.<ul>
-<li>The SDK is laid out the way Tactility's <span class="tt">tt</span> lays it out (<span class="tt">sdk/&lt;version&gt;/platform-&lt;platform&gt;/TactilitySDK</span>) and apps build with the SDK's own <span class="tt">app.py</span>. TactilityTool is archived and no longer checked out; the app configuration comes from the SDK. Installed SDKs from the old pin are not used; install the TactilitySDK component again.</li>
-<li>The simulator platform is <span class="tt">linux-x86_64</span> (was <span class="tt">posix-x86_64</span>), Tactility's new name for it. It is no longer patched: its screen comes from one of its device profiles, picked by the platform's size (320x240 is the T-Deck).</li>
-</ul>
-</li>
-<li><b>tt.py speaks the new development server</b>: TLS on port 6667 instead of HTTP on 6666. It makes this computer's certificate on first use (the <span class="tt">cryptography</span> package if installed, else the <span class="tt">openssl</span> command) and shares <span class="tt">~/.tactility</span> with Tactility's <span class="tt">tt</span>. The first install asks on the device's screen. The simulator installs through tt.py too.</li>
-</ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md6"></a>
-Fixed</h2>
-<ul>
-<li><b>Touch works with this Tactility.</b> Its touch screens are touch devices now (pointer is deprecated); the game looked only for a pointer and got none. Every keyboard is read too, so the T-Deck's trackball arrows work.</li>
-<li><b>Deploy to the simulator works again.</b> The check that the simulator is ready sent a hello without a client name, which this Tactility's development server refuses, so every deploy stopped at "did not start
-  answering on port 6667".</li>
-</ul>
 <p>Earlier releases: <a href="https://github.com/dekiengine/deki-tactility-integration/blob/master/CHANGELOG.md">CHANGELOG.md</a>.</p>
 <hr  />
-<p>Generated from the package's reflection data (engine 0.71.1). Property names are the keys used in scene files. Renames keep an alias (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">compatibility</a>). </p>
+<p>Generated from the package's reflection data (engine 0.72.0). Property names are the keys used in scene files. Renames keep an alias (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">compatibility</a>). </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
