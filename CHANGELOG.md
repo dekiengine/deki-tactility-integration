@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.72.0
 
 ### Fixed
 - **`std::format` in a Tactility app.** An app that formatted a number with a
